@@ -1,9 +1,6 @@
 package com.jusmore.kafka;
 
-import org.apache.kafka.clients.producer.KafkaProducer  ;
-import org.apache.kafka.clients.producer.ProducerConfig;
-import org.apache.kafka.clients.producer.ProducerRecord;
-import org.apache.kafka.clients.producer.RecordMetadata;
+import org.apache.kafka.clients.producer.*;
 import org.apache.kafka.common.serialization.StringSerializer;
 
 
@@ -12,7 +9,7 @@ import java.util.Properties;
 import java.util.concurrent.*;
 
 public class VirtualThreadKafkaProducer implements AutoCloseable {
-  private final KafkaProducer<String, String> kafkaProducer;
+  private final Producer<String, String> kafkaProducer;
   private final ExecutorService executorService;
   private final Semaphore inFlightLimiter;
 
@@ -31,6 +28,14 @@ public class VirtualThreadKafkaProducer implements AutoCloseable {
     this.kafkaProducer = new KafkaProducer<>(props);
     this.executorService = Executors.newVirtualThreadPerTaskExecutor();
     this.inFlightLimiter = new Semaphore(100); // Limit to 100 in-flight messages
+  }
+
+  //paketprivat konstruktor für Tests z.B MockProducer
+
+  VirtualThreadKafkaProducer(Producer<String, String> producer, int maxInflight) {
+    this.kafkaProducer = producer;
+    this.executorService = Executors.newVirtualThreadPerTaskExecutor();
+    this.inFlightLimiter = new Semaphore(100);
   }
 
   public CompletableFuture<RecordMetadata> sendAsync(String topic, String key, String value) {
@@ -76,4 +81,3 @@ public class VirtualThreadKafkaProducer implements AutoCloseable {
 
   static record KeyValue(String key, String value) {}
 }
-

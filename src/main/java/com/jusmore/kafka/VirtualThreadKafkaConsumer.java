@@ -188,8 +188,7 @@ public class VirtualThreadKafkaConsumer implements Runnable, AutoCloseable {
     synchronized void markCompleted(long offset) {
       inFlight.remove(offset);
       completed.add(offset);
-      Long minInFlight = inFlight.first();
-      long boundary = (minInFlight != null) ? minInFlight : Long.MAX_VALUE;
+      long boundary = inFlight.isEmpty() ? Long.MAX_VALUE : inFlight.first();
 
       Iterator<Long> iterator = completed.iterator();
       while(iterator.hasNext()) {

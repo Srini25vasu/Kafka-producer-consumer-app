@@ -37,4 +37,14 @@ public class PartitionOffsetTrackerTest {
     tracker.markCompleted(2);
     assertEquals(3L, tracker.drainCommittableNextOffset());
   }
+
+  @Test
+  void handlesDuplicateCompletionsSafely() {
+    var tracker = new VirtualThreadKafkaConsumer.PartitionOffsetTracker();
+    tracker.markInFlight(5);
+    tracker.markCompleted(5);
+    tracker.markCompleted(5); // Duplicate completion
+    assertEquals(6L, tracker.drainCommittableNextOffset());
+
+  }
 }
