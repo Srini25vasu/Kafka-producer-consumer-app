@@ -8,7 +8,7 @@ import java.util.stream.IntStream;
 
 public class ProducerSingle {
   static void main() {
-    String bootstrapServers = "localhost:9092";
+    String bootstrapServers = "host.docker.internal:9092";
     String topic = "advice-topic";
 
     //Max 500 gleichzeitige In-Flight-Aufgaben über virtual threads

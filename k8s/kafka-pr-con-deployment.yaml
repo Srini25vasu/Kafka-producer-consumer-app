@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-prod-con-app
+  labels:
+    app: kafka-prod-con-app
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0 # Ensures zero downtime during deployment
+  selector:
+    matchLabels:
+      app: kafka-prod-con-app
+  template:
+    metadata:
+      labels:
+        app: kafka-prod-con-app
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: kafka-prod-con-app
+          image: kafka-producer-consumer/kafka_prod_con_0_0_1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xmx320m -Xms128m"
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+        # Load additional non-sensitive config or secrets as needed:
+        # envFrom:
+        #   - configMapRef:
+        #       name: my-java-app-config
+      #   - secretRef:
+      #       name: my-java-app-secret
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            failureThreshold: 30
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/live
+              port: 8080
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            failureThreshold: 10
+            periodSeconds: 3
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 10"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyFileSystem: false
+            capabilities:
+              drop:
+                - ALL
+

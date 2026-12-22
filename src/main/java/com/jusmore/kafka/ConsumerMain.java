@@ -3,7 +3,7 @@ package com.jusmore.kafka;
 public class ConsumerMain {
 
   static void main() {
-    String bootStrapServers = "localhost:9092";
+    String bootStrapServers = "host.docker.internal:9092";
     String groupId = "orders-prcessor-v1";
     String topic = "advice-topic";
 
